@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useId, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { handleTablistKeyDown } from "../utils/tablistKeyboard";
 import { getApiBaseUrl } from "./Blogs";
 import TopUtilityBar from "./TopUtilityBar";
@@ -7,12 +7,14 @@ import ProfileHeader from "./ProfileHeader";
 import LiveWorkTab from "./LiveWorkTab";
 import JourneyTab from "./JourneyTab";
 import BlogsTab from "./BlogsTab";
+import OnCameraTab from "./OnCameraTab";
 import MediaLightboxDialog from "./MediaLightboxDialog";
 
 const PRIMARY_TABS = [
   { id: "live-work", label: "Live Work", disabled: false },
   { id: "journey", label: "Journey Till Now", disabled: false },
   { id: "blogs", label: "Blogs", disabled: false },
+  { id: "on-camera", label: "On camera", disabled: false },
 ];
 
 /**
@@ -22,12 +24,18 @@ export default function PortfolioPage() {
   const uid = useId();
   const location = useLocation();
   const navigate = useNavigate();
+  const { videoSlug } = useParams();
   const isBlogsRoute =
     location.pathname === "/blogs" || location.pathname === "/blogs/";
-  const lastNonBlogTabRef = useRef("live-work");
-  const [activeTab, setActiveTab] = useState(
-    isBlogsRoute ? "blogs" : "live-work"
-  );
+  const isOnCameraRoute =
+    location.pathname === "/on-camera" ||
+    location.pathname.startsWith("/on-camera/");
+  const lastRootTabRef = useRef("live-work");
+  const [activeTab, setActiveTab] = useState(() => {
+    if (isBlogsRoute) return "blogs";
+    if (isOnCameraRoute) return "on-camera";
+    return "live-work";
+  });
   const [lightbox, setLightbox] = useState(null);
   const [blogsState, setBlogsState] = useState({
     loading: true,
@@ -38,12 +46,16 @@ export default function PortfolioPage() {
   useEffect(() => {
     if (isBlogsRoute) {
       setActiveTab("blogs");
+    } else if (isOnCameraRoute) {
+      setActiveTab("on-camera");
     } else {
       setActiveTab((prev) =>
-        prev === "blogs" ? lastNonBlogTabRef.current : prev
+        prev === "blogs" || prev === "on-camera"
+          ? lastRootTabRef.current
+          : prev
       );
     }
-  }, [isBlogsRoute]);
+  }, [isBlogsRoute, isOnCameraRoute]);
 
   const handleSelectTab = useCallback(
     (tabId) => {
@@ -52,14 +64,28 @@ export default function PortfolioPage() {
         if (!isBlogsRoute) {
           navigate("/blogs");
         }
+      } else if (tabId === "on-camera") {
+        if (!isOnCameraRoute) {
+          navigate("/on-camera");
+        }
       } else {
-        lastNonBlogTabRef.current = tabId;
-        if (isBlogsRoute) {
+        lastRootTabRef.current = tabId;
+        if (isBlogsRoute || isOnCameraRoute) {
           navigate("/");
         }
       }
     },
-    [isBlogsRoute, navigate]
+    [isBlogsRoute, isOnCameraRoute, navigate]
+  );
+
+  const handleSelectOnCameraVideo = useCallback(
+    (videoId) => {
+      const targetPath = `/on-camera/${videoId}`;
+      if (location.pathname !== targetPath) {
+        navigate(targetPath);
+      }
+    },
+    [location.pathname, navigate]
   );
 
   const fetchBlogs = useCallback(async () => {
@@ -165,6 +191,18 @@ export default function PortfolioPage() {
             hidden={activeTab !== "blogs"}
           >
             <BlogsTab blogsState={blogsState} onRetry={fetchBlogs} />
+          </div>
+
+          <div
+            role="tabpanel"
+            aria-labelledby={`${uid}-tab-on-camera`}
+            hidden={activeTab !== "on-camera"}
+          >
+            <OnCameraTab
+              isActive={activeTab === "on-camera"}
+              selectedVideoSlug={isOnCameraRoute ? videoSlug || null : null}
+              onSelectVideo={handleSelectOnCameraVideo}
+            />
           </div>
         </main>
       </div>
