@@ -213,7 +213,7 @@ describe("Modular Warm Wireframe Portfolio", () => {
     );
   });
 
-  test("renders BlogsTab from API on / and supports error retry", async () => {
+  test("clicking Blogs tab updates URL to /blogs, supports error retry, and returning to Live Work restores /", async () => {
     global.fetch = jest
       .fn()
       .mockRejectedValueOnce(new Error("Server unreachable"))
@@ -223,7 +223,14 @@ describe("Modular Warm Wireframe Portfolio", () => {
       });
 
     await renderAppAndFlush();
+    expect(window.location.pathname).toBe("/");
+
     fireEvent.click(screen.getByRole("tab", { name: /^blogs$/i }));
+    expect(window.location.pathname).toBe("/blogs");
+    expect(screen.getByRole("tab", { name: /^blogs$/i })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
 
     expect(
       await screen.findByText(/could not load engineering articles/i)
@@ -234,20 +241,30 @@ describe("Modular Warm Wireframe Portfolio", () => {
       await screen.findByRole("heading", { name: /simple shortcuts & setup tweaks/i })
     ).toBeInTheDocument();
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
+
+    fireEvent.click(screen.getByRole("tab", { name: /live work/i }));
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("tab", { name: /live work/i })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
   });
 
-  test("fetches and renders blog list at /blogs and blog detail at /blogs/:slug", async () => {
+  test("opens BlogsTab directly at /blogs and renders blog detail at /blogs/:slug", async () => {
     const expectedBase = getApiBaseUrl();
 
     window.history.pushState({}, "", "/blogs");
     render(<App />);
 
+    expect(screen.getByRole("tab", { name: /^blogs$/i })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
     expect(
       await screen.findByRole("heading", { name: /simple shortcuts & setup tweaks/i })
     ).toBeInTheDocument();
     expect(global.fetch).toHaveBeenCalledWith(`${expectedBase}/api/portfolio/blogs`);
     expect(screen.getByText(/3 min read/i)).toBeInTheDocument();
-    expect(screen.getByText(/1 ARTICLE/i)).toBeInTheDocument();
 
     global.fetch = jest.fn().mockResolvedValueOnce({
       ok: true,

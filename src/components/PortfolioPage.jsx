@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useId } from "react";
+import React, { useState, useEffect, useCallback, useId, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { handleTablistKeyDown } from "../utils/tablistKeyboard";
 import { getApiBaseUrl } from "./Blogs";
 import TopUtilityBar from "./TopUtilityBar";
@@ -19,13 +20,47 @@ const PRIMARY_TABS = [
  */
 export default function PortfolioPage() {
   const uid = useId();
-  const [activeTab, setActiveTab] = useState("live-work");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isBlogsRoute =
+    location.pathname === "/blogs" || location.pathname === "/blogs/";
+  const lastNonBlogTabRef = useRef("live-work");
+  const [activeTab, setActiveTab] = useState(
+    isBlogsRoute ? "blogs" : "live-work"
+  );
   const [lightbox, setLightbox] = useState(null);
   const [blogsState, setBlogsState] = useState({
     loading: true,
     items: [],
     error: null,
   });
+
+  useEffect(() => {
+    if (isBlogsRoute) {
+      setActiveTab("blogs");
+    } else {
+      setActiveTab((prev) =>
+        prev === "blogs" ? lastNonBlogTabRef.current : prev
+      );
+    }
+  }, [isBlogsRoute]);
+
+  const handleSelectTab = useCallback(
+    (tabId) => {
+      setActiveTab(tabId);
+      if (tabId === "blogs") {
+        if (!isBlogsRoute) {
+          navigate("/blogs");
+        }
+      } else {
+        lastNonBlogTabRef.current = tabId;
+        if (isBlogsRoute) {
+          navigate("/");
+        }
+      }
+    },
+    [isBlogsRoute, navigate]
+  );
 
   const fetchBlogs = useCallback(async () => {
     setBlogsState((prev) => ({ ...prev, loading: true, error: null }));
@@ -79,7 +114,7 @@ export default function PortfolioPage() {
             role="tablist"
             aria-label="Portfolio sections"
             onKeyDown={(e) =>
-              handleTablistKeyDown(e, PRIMARY_TABS, activeTab, setActiveTab)
+              handleTablistKeyDown(e, PRIMARY_TABS, activeTab, handleSelectTab)
             }
             className="portfolio-tab-scroller flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1"
           >
@@ -95,7 +130,7 @@ export default function PortfolioPage() {
                   disabled={tab.disabled}
                   aria-selected={selected}
                   tabIndex={selected ? 0 : -1}
-                  onClick={() => !tab.disabled && setActiveTab(tab.id)}
+                  onClick={() => !tab.disabled && handleSelectTab(tab.id)}
                   className={`portfolio-tab relative flex-none rounded-xl border-[1.5px] px-2.5 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-sm font-semibold transition-colors cursor-pointer ${
                     selected
                       ? "bg-[#1b3a4b] text-white border-[#1b3a4b] after:border-white"
