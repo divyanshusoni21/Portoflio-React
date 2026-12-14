@@ -50,13 +50,6 @@ export default function BlogsTab({ blogsState, onRetry }) {
               <span>Retry</span>
             </button>
           )}
-          <Link
-            to="/blogs"
-            className="inline-flex items-center gap-1 rounded-lg border-[1.5px] border-[#1b3a4b]/50 bg-white px-3 py-1.5 text-xs font-bold text-[#1b3a4b] hover:bg-[#1b3a4b]/10 transition-colors"
-          >
-            <span>Open /blogs</span>
-            <HiArrowRight size={12} />
-          </Link>
         </div>
       </div>
     );

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useId } from "react";
+import React, { useState, useEffect, useCallback, useId, useRef } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { handleTablistKeyDown } from "../utils/tablistKeyboard";
 import { getApiBaseUrl } from "./Blogs";
 import TopUtilityBar from "./TopUtilityBar";
@@ -6,12 +7,14 @@ import ProfileHeader from "./ProfileHeader";
 import LiveWorkTab from "./LiveWorkTab";
 import JourneyTab from "./JourneyTab";
 import BlogsTab from "./BlogsTab";
+import OnCameraTab from "./OnCameraTab";
 import MediaLightboxDialog from "./MediaLightboxDialog";
 
 const PRIMARY_TABS = [
   { id: "live-work", label: "Live Work", disabled: false },
   { id: "journey", label: "Journey Till Now", disabled: false },
   { id: "blogs", label: "Blogs", disabled: false },
+  { id: "on-camera", label: "On camera", disabled: false },
 ];
 
 /**
@@ -19,13 +22,71 @@ const PRIMARY_TABS = [
  */
 export default function PortfolioPage() {
   const uid = useId();
-  const [activeTab, setActiveTab] = useState("live-work");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { videoSlug } = useParams();
+  const isBlogsRoute =
+    location.pathname === "/blogs" || location.pathname === "/blogs/";
+  const isOnCameraRoute =
+    location.pathname === "/on-camera" ||
+    location.pathname.startsWith("/on-camera/");
+  const lastRootTabRef = useRef("live-work");
+  const [activeTab, setActiveTab] = useState(() => {
+    if (isBlogsRoute) return "blogs";
+    if (isOnCameraRoute) return "on-camera";
+    return "live-work";
+  });
   const [lightbox, setLightbox] = useState(null);
   const [blogsState, setBlogsState] = useState({
     loading: true,
     items: [],
     error: null,
   });
+
+  useEffect(() => {
+    if (isBlogsRoute) {
+      setActiveTab("blogs");
+    } else if (isOnCameraRoute) {
+      setActiveTab("on-camera");
+    } else {
+      setActiveTab((prev) =>
+        prev === "blogs" || prev === "on-camera"
+          ? lastRootTabRef.current
+          : prev
+      );
+    }
+  }, [isBlogsRoute, isOnCameraRoute]);
+
+  const handleSelectTab = useCallback(
+    (tabId) => {
+      setActiveTab(tabId);
+      if (tabId === "blogs") {
+        if (!isBlogsRoute) {
+          navigate("/blogs");
+        }
+      } else if (tabId === "on-camera") {
+        if (!isOnCameraRoute) {
+          navigate("/on-camera");
+        }
+      } else {
+        lastRootTabRef.current = tabId;
+        if (isBlogsRoute || isOnCameraRoute) {
+          navigate("/");
+        }
+      }
+    },
+    [isBlogsRoute, isOnCameraRoute, navigate]
+  );
+
+  const handleSelectOnCameraVideo = useCallback(
+    (videoId) => {
+      const targetPath = `/on-camera/${videoId}`;
+      if (location.pathname !== targetPath) {
+        navigate(targetPath);
+      }
+    },
+    [location.pathname, navigate]
+  );
 
   const fetchBlogs = useCallback(async () => {
     setBlogsState((prev) => ({ ...prev, loading: true, error: null }));
@@ -79,7 +140,7 @@ export default function PortfolioPage() {
             role="tablist"
             aria-label="Portfolio sections"
             onKeyDown={(e) =>
-              handleTablistKeyDown(e, PRIMARY_TABS, activeTab, setActiveTab)
+              handleTablistKeyDown(e, PRIMARY_TABS, activeTab, handleSelectTab)
             }
             className="portfolio-tab-scroller flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1"
           >
@@ -95,7 +156,7 @@ export default function PortfolioPage() {
                   disabled={tab.disabled}
                   aria-selected={selected}
                   tabIndex={selected ? 0 : -1}
-                  onClick={() => !tab.disabled && setActiveTab(tab.id)}
+                  onClick={() => !tab.disabled && handleSelectTab(tab.id)}
                   className={`portfolio-tab relative flex-none rounded-xl border-[1.5px] px-2.5 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-sm font-semibold transition-colors cursor-pointer ${
                     selected
                       ? "bg-[#1b3a4b] text-white border-[#1b3a4b] after:border-white"
@@ -130,6 +191,18 @@ export default function PortfolioPage() {
             hidden={activeTab !== "blogs"}
           >
             <BlogsTab blogsState={blogsState} onRetry={fetchBlogs} />
+          </div>
+
+          <div
+            role="tabpanel"
+            aria-labelledby={`${uid}-tab-on-camera`}
+            hidden={activeTab !== "on-camera"}
+          >
+            <OnCameraTab
+              isActive={activeTab === "on-camera"}
+              selectedVideoSlug={isOnCameraRoute ? videoSlug || null : null}
+              onSelectVideo={handleSelectOnCameraVideo}
+            />
           </div>
         </main>
       </div>

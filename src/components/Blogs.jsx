@@ -8,13 +8,10 @@ import {
   HiOutlineTag,
   HiOutlineExclamationCircle,
   HiOutlineRefresh,
-  HiOutlineBookOpen,
   HiOutlineShare,
   HiCheck,
-  HiArrowRight,
-  HiExternalLink,
 } from "react-icons/hi";
-import { FaGithub } from "react-icons/fa";
+import ProfileHeader from "./ProfileHeader";
 
 export function getApiBaseUrl() {
   const raw = process.env.REACT_APP_API_BASE_URL || "";
@@ -396,295 +393,6 @@ export function BlogMarkdownRenderer({ content }) {
   );
 }
 
-function BlogsHeader() {
-  return (
-    <>
-      {/* Top Technical Status Bar */}
-      <div className="bg-[#1b3a4b] text-stone-200 text-xs border-b border-[#122835]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            <span className="font-semibold text-white">Engineering Blog &amp; Notes</span>
-            <span className="text-stone-400">·</span>
-            <span>Divyanshu Soni</span>
-          </div>
-          <div className="font-mono hidden sm:flex items-center gap-4 text-[11px] text-stone-300">
-            <span>divyanshusoni061@gmail.com</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Sticky Navigation Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-[1.5px] border-[#1b3a4b]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-lg bg-[#1b3a4b] group-hover:bg-[#122835] transition-colors text-white font-extrabold text-sm flex items-center justify-center tracking-tight">
-              DS
-            </div>
-            <div>
-              <div className="font-bold text-sm text-stone-900 leading-none">
-                Divyanshu Soni
-              </div>
-              <div className="font-mono text-[11px] text-[#1b3a4b] font-medium mt-1">
-                Python · Django · Celery
-              </div>
-            </div>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600">
-            <Link to="/" className="hover:text-[#1b3a4b] transition-colors">
-              Portfolio Home
-            </Link>
-            <Link
-              to="/blogs"
-              className="text-[#1b3a4b] font-bold transition-colors"
-            >
-              Blogs
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link
-              to="/"
-              className="px-3.5 py-2 rounded-lg border-[1.5px] border-[#1b3a4b]/50 hover:bg-[#1b3a4b]/10 hover:border-[#1b3a4b] text-[#1b3a4b] text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-            >
-              <HiArrowLeft size={14} /> Portfolio
-            </Link>
-            <a
-              href="https://github.com/divyanshusoni21"
-              target="_blank"
-              rel="noreferrer"
-              className="p-2 rounded-lg border-[1.5px] border-[#1b3a4b]/50 text-[#1b3a4b] hover:bg-[#1b3a4b]/10 hover:border-[#1b3a4b] transition-colors"
-              aria-label="GitHub"
-            >
-              <FaGithub size={16} />
-            </a>
-            <a
-              href="https://drive.google.com/file/d/1DG-GgNwjYZfNuzGi1RcHKIijPtYj5qfa/view"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex px-3.5 py-2 rounded-lg bg-[#1b3a4b] hover:bg-[#122835] text-white text-xs font-bold items-center gap-1.5 transition-colors shadow-sm"
-            >
-              Resume PDF <HiExternalLink size={14} />
-            </a>
-          </div>
-        </div>
-      </header>
-    </>
-  );
-}
-
-/* ============================================================================
-   BLOGS LISTING PAGE (/blogs)
-   ============================================================================ */
-export function BlogsListPage() {
-  const [blogs, setBlogs] = useState([]);
-  const [count, setCount] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const fetchBlogs = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch(`${getApiBaseUrl()}/api/portfolio/blogs`);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch blogs (HTTP ${response.status})`);
-      }
-      const data = await response.json();
-      const list = Array.isArray(data) ? data : data?.results || [];
-      setBlogs(list);
-      setCount(typeof data?.count === "number" ? data.count : list.length);
-    } catch (err) {
-      setError(err.message || "Unable to load blogs from the server.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchBlogs();
-  }, []);
-
-  return (
-    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-[#1b3a4b] selection:text-white pb-24">
-      <BlogsHeader />
-
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-10">
-        {/* Page Heading */}
-        <section className="border-b border-[#1b3a4b]/25 pb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1b3a4b]/10 border border-[#1b3a4b]/25 text-[#1b3a4b] text-xs font-bold">
-            <HiOutlineBookOpen size={15} />
-            <span>TECHNICAL ARTICLES &amp; WORKFLOWS</span>
-          </div>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-900">
-                Engineering <span className="text-[#1b3a4b]">Blogs</span>
-              </h1>
-              <p className="text-base sm:text-lg text-stone-600 mt-2 max-w-2xl">
-                Practical backend architecture notes, developer productivity setups, and
-                production lessons learned building Python, Django, and Celery systems.
-              </p>
-            </div>
-            {!loading && !error && (
-              <span className="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-[#1b3a4b] text-white">
-                {count} {count === 1 ? "ARTICLE" : "ARTICLES"}
-              </span>
-            )}
-          </div>
-        </section>
-
-        {/* Loading State */}
-        {loading && (
-          <div
-            role="status"
-            aria-label="Loading blogs"
-            className="grid md:grid-cols-2 gap-6"
-          >
-            {[1, 2].map((skeleton) => (
-              <div
-                key={skeleton}
-                className="bg-white rounded-3xl border-[1.5px] border-[#1b3a4b] overflow-hidden shadow-[3px_3px_0px_#1b3a4b] p-6 space-y-4 animate-pulse"
-              >
-                <div className="aspect-[16/9] w-full rounded-2xl bg-[#F4F7F8]" />
-                <div className="h-4 w-1/3 bg-[#F4F7F8] rounded" />
-                <div className="h-6 w-3/4 bg-[#F4F7F8] rounded" />
-                <div className="h-4 w-full bg-[#F4F7F8] rounded" />
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Error State */}
-        {!loading && error && (
-          <div className="bg-white rounded-3xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] p-8 text-center max-w-xl mx-auto space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto">
-              <HiOutlineExclamationCircle size={26} />
-            </div>
-            <h2 className="text-xl font-extrabold text-stone-900">
-              Could not load blog posts
-            </h2>
-            <p className="text-sm text-stone-600">{error}</p>
-            <button
-              type="button"
-              onClick={fetchBlogs}
-              className="px-4 py-2.5 rounded-xl bg-[#1b3a4b] hover:bg-[#122835] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
-            >
-              <HiOutlineRefresh size={16} /> Try Again
-            </button>
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!loading && !error && blogs.length === 0 && (
-          <div className="bg-white rounded-3xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] p-12 text-center max-w-xl mx-auto space-y-3">
-            <h2 className="text-xl font-extrabold text-stone-900">No blog posts yet</h2>
-            <p className="text-sm text-stone-600">
-              Check back soon for new engineering articles and tutorials.
-            </p>
-          </div>
-        )}
-
-        {/* Blog Cards Grid */}
-        {!loading && !error && blogs.length > 0 && (
-          <div className="grid md:grid-cols-2 gap-8">
-            {blogs.map((blog) => {
-              const tags = parseTags(blog.tags);
-              const dateDisplay = formatBlogDate(blog.published_at || blog.created_at);
-              const bannerUrl = resolveMediaUrl(blog.banner_image);
-
-              return (
-                <article
-                  key={blog.id || blog.slug}
-                  className="group bg-white rounded-3xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] hover:shadow-[4px_4px_0px_#1b3a4b] transition-all overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    {bannerUrl && (
-                      <Link
-                        to={`/blogs/${blog.slug}`}
-                        className="block aspect-[16/9] w-full overflow-hidden bg-[#F4F7F8] border-b border-[#1b3a4b]/20"
-                      >
-                        <img
-                          src={bannerUrl}
-                          alt={blog.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
-                        />
-                      </Link>
-                    )}
-
-                    <div className="p-6 sm:p-7 space-y-4">
-                      <div className="font-mono flex flex-wrap items-center gap-3 text-xs text-stone-500">
-                        {dateDisplay && (
-                          <span className="inline-flex items-center gap-1.5">
-                            <HiOutlineCalendar className="text-[#1b3a4b]" size={14} />
-                            {dateDisplay}
-                          </span>
-                        )}
-                        {blog.reading_time_minutes != null && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1b3a4b]/10 border border-[#1b3a4b]/25 text-[#1b3a4b] font-semibold">
-                            <HiOutlineClock size={13} />
-                            {blog.reading_time_minutes} min read
-                          </span>
-                        )}
-                      </div>
-
-                      <Link to={`/blogs/${blog.slug}`} className="block">
-                        <h2 className="text-xl sm:text-2xl font-extrabold text-stone-900 group-hover:text-[#1b3a4b] transition-colors leading-snug">
-                          {blog.title}
-                        </h2>
-                      </Link>
-
-                      {blog.summary && (
-                        <p className="text-sm text-stone-600 leading-relaxed line-clamp-3">
-                          {blog.summary}
-                        </p>
-                      )}
-
-                      {tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="font-mono px-2.5 py-0.5 rounded-md bg-[#F4F7F8] border border-[#1b3a4b]/25 text-stone-800 text-[11px] font-medium inline-flex items-center gap-1"
-                            >
-                              <HiOutlineTag size={11} className="text-[#1b3a4b]" />
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="px-6 sm:px-7 py-4 bg-[#F4F7F8] border-t border-[#1b3a4b]/20 flex items-center justify-between gap-4">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-stone-700">
-                      <HiOutlineUser className="text-[#1b3a4b]" size={14} />
-                      {blog.author || "Divyanshu Soni"}
-                    </span>
-
-                    <Link
-                      to={`/blogs/${blog.slug}`}
-                      className="text-xs font-extrabold text-[#1b3a4b] group-hover:text-[#122835] inline-flex items-center gap-1.5"
-                    >
-                      Read Article
-                      <HiArrowRight
-                        size={14}
-                        className="group-hover:translate-x-0.5 transition-transform"
-                      />
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </main>
-    </div>
-  );
-}
-
 /* ============================================================================
    BLOG DETAIL PAGE (/blogs/:slug)
    ============================================================================ */
@@ -744,48 +452,49 @@ export function BlogDetailPage() {
   const topVideoUrl = resolveMediaUrl(blog?.video_url);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-[#1b3a4b] selection:text-white pb-24">
-      <BlogsHeader />
+    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-[#1b3a4b] selection:text-white pb-16">
+      <div className="mx-auto max-w-[1230px] px-2.5 pt-2 pb-5 sm:px-6 sm:pt-2.5 sm:pb-7 space-y-2.5 sm:space-y-4">
+        <ProfileHeader titleAs="div" />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
-        {/* Top Back Navigation */}
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => navigate("/blogs")}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-stone-600 hover:text-[#1b3a4b] transition-colors cursor-pointer"
-          >
-            <HiArrowLeft size={16} />
-            Back to All Blogs
-          </button>
+        <main className="space-y-2.5 sm:space-y-4">
+          {/* Top Back Navigation */}
+          <div className="flex items-center justify-between gap-4 pt-1">
+            {blog && (
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className="px-3 py-1.5 rounded-lg bg-white border-[1.5px] border-[#1b3a4b]/50 hover:border-[#1b3a4b] text-xs font-bold text-[#1b3a4b] inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+              >
+                {copiedLink ? (
+                  <>
+                    <HiCheck className="text-emerald-600" size={15} />
+                    <span className="text-emerald-700">Link Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <HiOutlineShare size={15} />
+                    <span>Share Article</span>
+                  </>
+                )}
+              </button>
+            )}
 
-          {blog && (
             <button
               type="button"
-              onClick={handleCopyShareLink}
-              className="px-3 py-1.5 rounded-lg bg-white border-[1.5px] border-[#1b3a4b]/50 hover:border-[#1b3a4b] text-xs font-bold text-[#1b3a4b] inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+              onClick={() => navigate("/blogs")}
+              className="ml-auto inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-stone-600 hover:text-[#1b3a4b] transition-colors cursor-pointer"
             >
-              {copiedLink ? (
-                <>
-                  <HiCheck className="text-emerald-600" size={15} />
-                  <span className="text-emerald-700">Link Copied</span>
-                </>
-              ) : (
-                <>
-                  <HiOutlineShare size={15} />
-                  <span>Share Article</span>
-                </>
-              )}
+              <HiArrowLeft size={16} />
+              Back to All Blogs
             </button>
-          )}
-        </div>
+          </div>
 
         {/* Loading Skeleton */}
         {loading && (
           <div
             role="status"
             aria-label="Loading blog post"
-            className="bg-white rounded-3xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] p-6 sm:p-10 space-y-6 animate-pulse"
+            className="bg-white rounded-2xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] p-6 sm:p-10 space-y-6 animate-pulse"
           >
             <div className="h-4 w-40 bg-[#F4F7F8] rounded" />
             <div className="h-10 w-4/5 bg-[#F4F7F8] rounded" />
@@ -800,7 +509,7 @@ export function BlogDetailPage() {
 
         {/* Error State */}
         {!loading && error && (
-          <div className="bg-white rounded-3xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] p-8 text-center max-w-xl mx-auto space-y-4">
+          <div className="bg-white rounded-2xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto">
               <HiOutlineExclamationCircle size={26} />
             </div>
@@ -825,7 +534,7 @@ export function BlogDetailPage() {
 
         {/* Blog Article Content */}
         {!loading && !error && blog && (
-          <article className="bg-white rounded-3xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] overflow-hidden">
+          <article className="bg-white rounded-2xl border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] overflow-hidden">
             {/* Article Header */}
             <div className="p-6 sm:p-10 border-b border-[#1b3a4b]/20 space-y-5">
               <div className="font-mono flex flex-wrap items-center gap-3 text-xs text-stone-500">
@@ -926,7 +635,8 @@ export function BlogDetailPage() {
             </div>
           </article>
         )}
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

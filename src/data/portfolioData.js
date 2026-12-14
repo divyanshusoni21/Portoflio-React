@@ -353,3 +353,17 @@ export const JOURNEY_ITEMS = [
     ],
   },
 ];
+
+export const ON_CAMERA_VIDEOS = [
+  {
+    id: "video_intro",
+    tabLabel: "Video Intro",
+    title: "Video Introduction",
+    category: "Introduction",
+    description:
+      "A quick introduction covering my background as a Backend Software Engineer, the systems I've built, and what I enjoy working on.",
+    src: "https://player.mux.com/gKFnryDaKB9THNrRfzEztDQN6PUu5mEqmQ00LdRz0102Fs",
+    aspectRatio: "3/2",
+    tags: ["Intro", "Backend Engineering", "Overview"],
+  },
+];
