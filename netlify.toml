@@ -1,4 +1,10 @@
 [[redirects]]
+  from = "https://portfolio-divyanshu21.netlify.app/*"
+  to = "https://divyanshusoni.dev/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
