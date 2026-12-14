@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { HiChevronDown } from "react-icons/hi";
 import { PROFILE } from "../data/portfolioData";
 import SkillsPopover from "./SkillsPopover";
@@ -6,7 +7,7 @@ import SkillsPopover from "./SkillsPopover";
 /**
  * Identity header card with avatar, location, inline skills summary, and skills popover trigger.
  */
-export default function ProfileHeader() {
+export default function ProfileHeader({ titleAs: TitleTag = "h1" }) {
   const [skillsOpen, setSkillsOpen] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const headerRef = useRef(null);
@@ -40,8 +41,12 @@ export default function ProfileHeader() {
     >
       <div className="flex flex-col items-stretch sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-2.5">
         {/* Left: Circular Photo + Name + Location */}
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 overflow-hidden rounded-full border-2 border-[#1b3a4b]/35 bg-[#1b3a4b] text-white flex items-center justify-center font-extrabold text-xs sm:text-sm">
+        <Link
+          to="/"
+          className="group flex items-center gap-3 min-w-0 no-underline rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b3a4b]/50"
+          aria-label={`${PROFILE.name} — Go to Home`}
+        >
+          <div className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 overflow-hidden rounded-full border-2 border-[#1b3a4b]/35 group-hover:border-[#1b3a4b] transition-colors bg-[#1b3a4b] text-white flex items-center justify-center font-extrabold text-xs sm:text-sm">
             {!avatarFailed ? (
               <img
                 src={PROFILE.avatarUrl}
@@ -49,7 +54,7 @@ export default function ProfileHeader() {
                 width="48"
                 height="48"
                 onError={() => setAvatarFailed(true)}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
             ) : (
               <span>DS</span>
@@ -57,14 +62,14 @@ export default function ProfileHeader() {
           </div>
 
           <div className="min-w-0">
-            <h1 className="text-base sm:text-xl font-extrabold tracking-tight leading-tight m-0 text-stone-900">
+            <TitleTag className="text-base sm:text-xl font-extrabold tracking-tight leading-tight m-0 text-stone-900 group-hover:text-[#1b3a4b] transition-colors">
               {PROFILE.name}
-            </h1>
+            </TitleTag>
             <p className="text-[11px] sm:text-sm font-medium text-[#1b3a4b] m-0 mt-0.5">
               {PROFILE.location}
             </p>
           </div>
-        </div>
+        </Link>
 
         {/* Right: Inline Skills + "See more" trigger */}
         <div className="flex items-center justify-between gap-2 sm:justify-end">

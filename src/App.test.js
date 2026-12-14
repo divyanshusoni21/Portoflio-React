@@ -108,6 +108,10 @@ describe("Modular Warm Wireframe Portfolio", () => {
     await renderAppAndFlush();
 
     const header = document.querySelector("header");
+    expect(within(header).getByRole("link", { name: /divyanshu soni/i })).toHaveAttribute(
+      "href",
+      "/"
+    );
     expect(within(header).getByRole("heading", { name: /divyanshu soni/i })).toBeInTheDocument();
     expect(within(header).getByText(/rajasthan, india/i)).toBeInTheDocument();
 
@@ -297,6 +301,16 @@ describe("Modular Warm Wireframe Portfolio", () => {
       })
     ).toBeInTheDocument();
     expect(document.querySelector("video")).not.toBeNull();
+
+    // Detail page uses ProfileHeader with clickable home link
+    const detailHeader = document.querySelector("header");
+    const homeProfileLink = within(detailHeader).getByRole("link", {
+      name: /divyanshu soni/i,
+    });
+    expect(homeProfileLink).toHaveAttribute("href", "/");
+    expect(within(detailHeader).getByText(/rajasthan, india/i)).toBeInTheDocument();
+    fireEvent.click(homeProfileLink);
+    expect(window.location.pathname).toBe("/");
   });
 
   test("getApiBaseUrl handles unset REACT_APP_API_BASE_URL safely", () => {
