@@ -42,6 +42,11 @@ export default function PortfolioPage() {
     items: [],
     error: null,
   });
+  const [videosState, setVideosState] = useState({
+    loading: true,
+    bySlug: {},
+    error: null,
+  });
 
   useEffect(() => {
     if (isBlogsRoute) {
@@ -108,9 +113,37 @@ export default function PortfolioPage() {
     }
   }, []);
 
+  const fetchVideos = useCallback(async () => {
+    setVideosState((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      const base = getApiBaseUrl();
+      const response = await fetch(`${base}/api/portfolio/videos/`);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch videos (HTTP ${response.status})`);
+      }
+      const data = await response.json();
+      const list = Array.isArray(data) ? data : data?.results || [];
+      // Map each active video slug to its Mux playback ID for O(1) lookup by tabs
+      const bySlug = {};
+      list.forEach((item) => {
+        if (item?.slug && item?.playback_id) {
+          bySlug[item.slug] = item.playback_id.trim();
+        }
+      });
+      setVideosState({ loading: false, bySlug, error: null });
+    } catch (err) {
+      setVideosState({
+        loading: false,
+        bySlug: {},
+        error: err.message || "Unable to load videos from the server.",
+      });
+    }
+  }, []);
+
   useEffect(() => {
     fetchBlogs();
-  }, [fetchBlogs]);
+    fetchVideos();
+  }, [fetchBlogs, fetchVideos]);
 
   const openLightbox = useCallback((media, index, title) => {
     setLightbox({ media, index, title });
@@ -174,7 +207,11 @@ export default function PortfolioPage() {
             aria-labelledby={`${uid}-tab-live-work`}
             hidden={activeTab !== "live-work"}
           >
-            <LiveWorkTab onEnlargeMedia={openLightbox} />
+            <LiveWorkTab
+              onEnlargeMedia={openLightbox}
+              videosState={videosState}
+              onRetryVideos={fetchVideos}
+            />
           </div>
 
           <div
@@ -202,6 +239,8 @@ export default function PortfolioPage() {
               isActive={activeTab === "on-camera"}
               selectedVideoSlug={isOnCameraRoute ? videoSlug || null : null}
               onSelectVideo={handleSelectOnCameraVideo}
+              videosState={videosState}
+              onRetryVideos={fetchVideos}
             />
           </div>
         </main>

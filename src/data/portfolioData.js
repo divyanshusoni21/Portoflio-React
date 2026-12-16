@@ -113,7 +113,7 @@ export const PRIMARY_PROJECTS = [
     media: [
       {
         type: "iframe",
-        src: "https://player.mux.com/lxrwvLRgq4mb02nnja5l37Q93gAbljQwFuRtCqSDsgB00",
+        videoSlug: "yt-vidclipper",
         aspectRatio: "937/652",
         alt: "YT VidClipper live demo video",
       },
@@ -221,7 +221,7 @@ export const YT_CLIPPER_MCP_PROJECT = {
   media: [
     {
       type: "iframe",
-      src: "https://player.mux.com/87IQ02FSSmZ00001ZpkkGpRkMUFhFT9oQ5YVMjpRTO2UJM",
+      videoSlug: "yt-vidclipper-mcp",
       aspectRatio: "127/87",
       alt: "YT VidClipper MCP demo video",
     },
@@ -362,7 +362,7 @@ export const ON_CAMERA_VIDEOS = [
     category: "Introduction",
     description:
       "A quick introduction covering my background as a Backend Software Engineer, the systems I've built, and what I enjoy working on.",
-    src: "https://player.mux.com/gKFnryDaKB9THNrRfzEztDQN6PUu5mEqmQ00LdRz0102Fs",
+    videoSlug: "video_intro",
     aspectRatio: "3/2",
     tags: ["Intro", "Backend Engineering", "Overview"],
   },

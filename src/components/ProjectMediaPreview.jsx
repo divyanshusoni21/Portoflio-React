@@ -4,11 +4,18 @@ import {
   HiChevronRight,
   HiOutlineArrowsExpand,
 } from "react-icons/hi";
+import MuxVideoPlayer from "./MuxVideoPlayer";
 
 /**
  * Media preview supporting Mux iframes, HTML5 videos, and screenshot carousels with a bottom Enlarge bar.
  */
-export default function ProjectMediaPreview({ media, projectName, onEnlarge }) {
+export default function ProjectMediaPreview({
+  media,
+  projectName,
+  onEnlarge,
+  videosState,
+  onRetryVideos,
+}) {
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
@@ -32,18 +39,28 @@ export default function ProjectMediaPreview({ media, projectName, onEnlarge }) {
         }`}
       >
         {isIframe ? (
-          <iframe
-            src={activeMedia.src}
-            title={activeMedia.alt || projectName}
-            style={{
-              width: "100%",
-              border: "none",
-              aspectRatio: activeMedia.aspectRatio || "937/652",
-              display: "block",
-            }}
-            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-            allowFullScreen
-          />
+          activeMedia.videoSlug ? (
+            <MuxVideoPlayer
+              videoSlug={activeMedia.videoSlug}
+              title={activeMedia.alt || projectName}
+              aspectRatio={activeMedia.aspectRatio || "937/652"}
+              videosState={videosState}
+              onRetry={onRetryVideos}
+            />
+          ) : (
+            <iframe
+              src={activeMedia.src}
+              title={activeMedia.alt || projectName}
+              style={{
+                width: "100%",
+                border: "none",
+                aspectRatio: activeMedia.aspectRatio || "937/652",
+                display: "block",
+              }}
+              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+              allowFullScreen
+            />
+          )
         ) : activeMedia.type === "video" ? (
           <video
             src={activeMedia.src}

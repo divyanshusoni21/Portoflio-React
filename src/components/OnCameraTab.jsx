@@ -2,6 +2,7 @@ import React, { useState, useEffect, useId } from "react";
 import { HiOutlineVideoCamera } from "react-icons/hi";
 import { ON_CAMERA_VIDEOS } from "../data/portfolioData";
 import { handleTablistKeyDown } from "../utils/tablistKeyboard";
+import MuxVideoPlayer from "./MuxVideoPlayer";
 
 function findVideoBySlug(slug) {
   if (!slug) return null;
@@ -21,6 +22,8 @@ export default function OnCameraTab({
   isActive = true,
   selectedVideoSlug = null,
   onSelectVideo,
+  videosState,
+  onRetryVideos,
 }) {
   const uid = useId();
   const [activeVideoId, setActiveVideoId] = useState(
@@ -110,19 +113,13 @@ export default function OnCameraTab({
           <div className="lg:col-span-7">
             <div className="overflow-hidden rounded-xl border border-[#1b3a4b]/25 bg-black">
               {isActive ? (
-                <iframe
-                  key={activeVideo.id}
-                  src={activeVideo.src}
+                <MuxVideoPlayer
+                  videoSlug={activeVideo.videoSlug || activeVideo.id}
                   title={activeVideo.title}
-                  loading="lazy"
-                  style={{
-                    width: "100%",
-                    border: "none",
-                    aspectRatio: activeVideo.aspectRatio || "3/2",
-                    display: "block",
-                  }}
-                  allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-                  allowFullScreen
+                  aspectRatio={activeVideo.aspectRatio || "3/2"}
+                  videosState={videosState}
+                  onRetry={onRetryVideos}
+                  loadingAttr="lazy"
                 />
               ) : (
                 <div

@@ -26,6 +26,30 @@ const SAMPLE_BLOG_LIST = {
   ],
 };
 
+const SAMPLE_VIDEOS_LIST = [
+  {
+    id: "11111111-1111-1111-1111-111111111111",
+    slug: "yt-vidclipper",
+    title: "YT VidClipper Demo",
+    playback_id: "sampleYtPlaybackId",
+    updated_at: "2026-10-27T18:57:37.357710Z",
+  },
+  {
+    id: "22222222-2222-2222-2222-222222222222",
+    slug: "yt-vidclipper-mcp",
+    title: "YT VidClipper MCP Demo",
+    playback_id: "sampleMcpPlaybackId",
+    updated_at: "2026-10-27T18:57:37.357710Z",
+  },
+  {
+    id: "33333333-3333-3333-3333-333333333333",
+    slug: "video_intro",
+    title: "Video Introduction",
+    playback_id: "sampleIntroPlaybackId",
+    updated_at: "2026-10-27T18:57:37.357710Z",
+  },
+];
+
 async function renderAppAndFlush() {
   render(<App />);
   await act(async () => {
@@ -42,9 +66,17 @@ describe("Modular Warm Wireframe Portfolio", () => {
   beforeEach(() => {
     window.history.pushState({}, "", "/");
     window.scrollTo = jest.fn();
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => SAMPLE_BLOG_LIST,
+    global.fetch = jest.fn((url) => {
+      if (typeof url === "string" && url.includes("/api/portfolio/videos")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => SAMPLE_VIDEOS_LIST,
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => SAMPLE_BLOG_LIST,
+      });
     });
   });
 
@@ -218,13 +250,23 @@ describe("Modular Warm Wireframe Portfolio", () => {
   });
 
   test("clicking Blogs tab updates URL to /blogs, supports error retry, and returning to Live Work restores /", async () => {
-    global.fetch = jest
-      .fn()
-      .mockRejectedValueOnce(new Error("Server unreachable"))
-      .mockResolvedValueOnce({
+    let blogAttempts = 0;
+    global.fetch = jest.fn((url) => {
+      if (typeof url === "string" && url.includes("/api/portfolio/videos")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => SAMPLE_VIDEOS_LIST,
+        });
+      }
+      blogAttempts += 1;
+      if (blogAttempts === 1) {
+        return Promise.reject(new Error("Server unreachable"));
+      }
+      return Promise.resolve({
         ok: true,
         json: async () => SAMPLE_BLOG_LIST,
       });
+    });
 
     await renderAppAndFlush();
     expect(window.location.pathname).toBe("/");
@@ -244,7 +286,7 @@ describe("Modular Warm Wireframe Portfolio", () => {
     expect(
       await screen.findByRole("heading", { name: /simple shortcuts & setup tweaks/i })
     ).toBeInTheDocument();
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(blogAttempts).toBe(2));
 
     fireEvent.click(screen.getByRole("tab", { name: /live work/i }));
     expect(window.location.pathname).toBe("/");
