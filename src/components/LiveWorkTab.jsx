@@ -13,7 +13,11 @@ import ProjectMediaPreview from "./ProjectMediaPreview";
 /**
  * Live Work showcase with paired Youtube Clipper + MCP tabs, desktop "+ See more" menu, and architecture overview.
  */
-export default function LiveWorkTab({ onEnlargeMedia }) {
+export default function LiveWorkTab({
+  onEnlargeMedia,
+  videosState,
+  onRetryVideos,
+}) {
   const uid = useId();
   const [activeProjectId, setActiveProjectId] = useState(PRIMARY_PROJECTS[0].id);
   const [moreProjectsOpen, setMoreProjectsOpen] = useState(false);
@@ -196,6 +200,8 @@ export default function LiveWorkTab({ onEnlargeMedia }) {
               media={activeProject.media}
               projectName={activeProject.name}
               onEnlarge={onEnlargeMedia}
+              videosState={videosState}
+              onRetryVideos={onRetryVideos}
             />
           </div>
 

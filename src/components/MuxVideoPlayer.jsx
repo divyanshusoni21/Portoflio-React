@@ -1,0 +1,102 @@
+import React from "react";
+import {
+  HiOutlineExclamationCircle,
+  HiOutlineRefresh,
+  HiOutlineVideoCamera,
+} from "react-icons/hi";
+
+/**
+ * Build the public Mux player iframe URL from a playback ID.
+ */
+export function buildMuxPlayerUrl(playbackId) {
+  if (!playbackId || typeof playbackId !== "string") return null;
+  const cleaned = playbackId.trim();
+  return cleaned ? `https://player.mux.com/${encodeURIComponent(cleaned)}` : null;
+}
+
+/**
+ * Renders a Mux iframe player using a playback ID fetched from the backend by slug,
+ * with loading, error (+ retry), and unavailable states.
+ */
+export default function MuxVideoPlayer({
+  videoSlug,
+  title,
+  aspectRatio = "16/9",
+  videosState,
+  onRetry,
+  loadingAttr,
+}) {
+  const playbackId = videoSlug ? videosState?.bySlug?.[videoSlug] : null;
+  const muxUrl = buildMuxPlayerUrl(playbackId);
+
+  if (videosState?.loading) {
+    return (
+      <div
+        role="status"
+        aria-label={`Loading ${title || "video"}`}
+        style={{ aspectRatio }}
+        className="w-full bg-stone-900/90 animate-pulse flex items-center justify-center text-xs font-mono text-stone-300"
+      >
+        Loading video…
+      </div>
+    );
+  }
+
+  if (videosState?.error) {
+    return (
+      <div
+        style={{ aspectRatio }}
+        className="w-full bg-stone-950 text-stone-100 flex flex-col items-center justify-center p-4 text-center gap-2.5"
+      >
+        <HiOutlineExclamationCircle size={22} className="text-red-400" />
+        <div className="space-y-0.5">
+          <p className="text-xs sm:text-sm font-bold m-0">
+            Could not load video
+          </p>
+          <p className="text-[11px] text-stone-400 m-0">{videosState.error}</p>
+        </div>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1b3a4b] hover:bg-[#122835] px-3 py-1.5 text-xs font-bold text-white transition-colors cursor-pointer"
+          >
+            <HiOutlineRefresh size={13} />
+            <span>Retry</span>
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (!muxUrl) {
+    return (
+      <div
+        style={{ aspectRatio }}
+        className="w-full bg-stone-950 text-stone-300 flex flex-col items-center justify-center p-4 text-center gap-1.5"
+      >
+        <HiOutlineVideoCamera size={22} className="text-stone-400" />
+        <p className="text-xs sm:text-sm font-semibold m-0">
+          Video unavailable
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <iframe
+      key={muxUrl}
+      src={muxUrl}
+      title={title}
+      loading={loadingAttr}
+      style={{
+        width: "100%",
+        border: "none",
+        aspectRatio,
+        display: "block",
+      }}
+      allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+      allowFullScreen
+    />
+  );
+}
