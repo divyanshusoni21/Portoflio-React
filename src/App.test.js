@@ -98,7 +98,7 @@ describe("Modular Warm Wireframe Portfolio", () => {
     await renderAppAndFlush();
 
     expect(
-      screen.getAllByText(/backend software engineer \(4\.5\+ yoe\)/i).length
+      screen.getAllByText(/backend engineer \(4\.5\+ yoe\)/i).length
     ).toBeGreaterThanOrEqual(1);
     expect(
       screen.getAllByRole("link", { name: /\+91 73729 58746/i }).length
@@ -153,7 +153,7 @@ describe("Modular Warm Wireframe Portfolio", () => {
     const matrix = screen.getByRole("region", { name: /technical skills matrix/i });
     expect(within(matrix).getByText(/recently added/i)).toBeInTheDocument();
     expect(within(matrix).getByText("MCP")).toBeInTheDocument();
-    expect(within(matrix).getByText("Core")).toBeInTheDocument();
+    expect(within(matrix).getByText("Backend & APIs")).toBeInTheDocument();
 
     // Close via Escape
     fireEvent.keyDown(document, { key: "Escape" });
