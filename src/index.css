@@ -59,6 +59,10 @@
   border-bottom-color: rgba(27, 58, 75, 0.25);
 }
 
+.overflow-anchor-none {
+  overflow-anchor: none;
+}
+
 .portfolio-lightbox-dialog:modal {
   overscroll-behavior: contain;
 }

@@ -9,8 +9,7 @@ function App() {
         <Route path="/" element={<PortfolioPage />} />
         <Route path="/blogs" element={<PortfolioPage />} />
         <Route path="/blogs/:slug" element={<BlogDetailPage />} />
-        <Route path="/on-camera" element={<PortfolioPage />} />
-        <Route path="/on-camera/:videoSlug" element={<PortfolioPage />} />
+        <Route path="/video_intro" element={<PortfolioPage />} />
       </Routes>
     </BrowserRouter>
   );

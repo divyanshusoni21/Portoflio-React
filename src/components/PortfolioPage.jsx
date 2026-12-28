@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   PRIMARY_PROJECTS,
   YT_CLIPPER_MCP_PROJECT,
   JOURNEY_ITEMS,
-  ON_CAMERA_VIDEOS,
 } from "../data/portfolioData";
 import {
   useUnifiedScrollSpy,
@@ -27,15 +26,15 @@ import MediaLightboxDialog from "./MediaLightboxDialog";
 export default function PortfolioPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { videoSlug } = useParams();
   const isBlogsRoute =
     location.pathname === "/blogs" || location.pathname === "/blogs/";
-  const isOnCameraRoute =
-    location.pathname === "/on-camera" ||
-    location.pathname.startsWith("/on-camera/");
+  const isVideoIntroRoute =
+    location.pathname === "/video_intro" ||
+    location.pathname === "/video_intro/";
 
   const topBarRef = useRef(null);
   const stickyHeaderRef = useRef(null);
+  const subNavRef = useRef(null);
   const mainRef = useRef(null);
   const primaryScrollerRef = useRef(null);
   const subScrollerRef = useRef(null);
@@ -94,14 +93,9 @@ export default function PortfolioPage() {
         })),
       },
       {
-        id: "on-camera",
-        label: "On camera",
-        subItems: ON_CAMERA_VIDEOS.map((video) => ({
-          id: video.id,
-          targetId: `video-${video.id}`,
-          label: video.tabLabel,
-          isVideo: true,
-        })),
+        id: "video-intro",
+        label: "Video Intro",
+        subItems: [],
       },
       {
         id: "blogs",
@@ -119,39 +113,41 @@ export default function PortfolioPage() {
 
   const measureStickyBottom = useCallback(() => {
     const topbarOffset = measureTopbarOffset();
-    const headerHeight = stickyHeaderRef.current
+    const primaryHeight = stickyHeaderRef.current
       ? Math.round(stickyHeaderRef.current.getBoundingClientRect().height)
-      : 82;
-    return topbarOffset + headerHeight;
+      : 48;
+    const subHeight = subNavRef.current
+      ? Math.round(subNavRef.current.getBoundingClientRect().height)
+      : 0;
+    return topbarOffset + primaryHeight + subHeight;
   }, [measureTopbarOffset]);
 
+  // Fixed reading line (independent of whether Row 2 sub-tabs are mounted) so switching
+  // between 2-row and 1-row sections can never oscillate or flicker.
   const getLineY = useCallback(() => {
     const topbarOffset = measureTopbarOffset();
-    const stickyBottom = measureStickyBottom();
+    const primaryHeight = stickyHeaderRef.current
+      ? Math.round(stickyHeaderRef.current.getBoundingClientRect().height)
+      : 48;
     const stuckThresholdY = mainRef.current
       ? Math.max(0, mainRef.current.offsetTop - topbarOffset)
       : 80;
     return {
-      lineY: stickyBottom + 28,
+      lineY: topbarOffset + primaryHeight + 68,
       stuckThresholdY,
     };
-  }, [measureTopbarOffset, measureStickyBottom]);
+  }, [measureTopbarOffset]);
 
   const initialPrimaryId = isBlogsRoute
     ? "blogs"
-    : isOnCameraRoute
-    ? "on-camera"
+    : isVideoIntroRoute
+    ? "video-intro"
     : "live-work";
 
-  const initialSubId = isOnCameraRoute
-    ? `video-${
-        (videoSlug || ON_CAMERA_VIDEOS[0]?.id || "")
-          .toLowerCase()
-          .replace(/-/g, "_")
-      }`
-    : initialPrimaryId === "live-work"
-    ? `project-${PRIMARY_PROJECTS[0].id}`
-    : "";
+  const initialSubId =
+    initialPrimaryId === "live-work"
+      ? `project-${PRIMARY_PROJECTS[0].id}`
+      : "";
 
   const {
     activePrimaryId,
@@ -175,10 +171,10 @@ export default function PortfolioPage() {
         : 0;
       const headerHeight = stickyHeaderRef.current
         ? Math.round(stickyHeaderRef.current.getBoundingClientRect().height)
-        : 82;
+        : 48;
       const root = document.documentElement.style;
       root.setProperty("--topbar-offset", `${topbarOffset}px`);
-      root.setProperty("--scroll-offset", `${topbarOffset + headerHeight + 12}px`);
+      root.setProperty("--scroll-offset", `${topbarOffset + headerHeight + 52}px`);
     };
 
     updateOffsets();
@@ -198,7 +194,7 @@ export default function PortfolioPage() {
       ro?.disconnect();
       window.removeEventListener("resize", updateOffsets);
     };
-  }, [activePrimaryId]);
+  }, []);
 
   // Keep active primary & sub-tab pills visible in horizontal mobile scrollers
   useEffect(() => {
@@ -209,7 +205,7 @@ export default function PortfolioPage() {
     scrollActiveNavLinkIntoView(subScrollerRef.current, activeSubId);
   }, [activeSubId]);
 
-  // Scroll to route-matched section on initial mount (/blogs, /on-camera, /on-camera/:videoSlug)
+  // Scroll to route-matched section on initial mount (/blogs, /video_intro)
   useEffect(() => {
     if (hasScrolledInitialRef.current) return;
     hasScrolledInitialRef.current = true;
@@ -217,10 +213,8 @@ export default function PortfolioPage() {
     let targetId = null;
     if (isBlogsRoute) {
       targetId = "blogs";
-    } else if (isOnCameraRoute) {
-      targetId = videoSlug
-        ? `video-${videoSlug.toLowerCase().replace(/-/g, "_")}`
-        : "on-camera";
+    } else if (isVideoIntroRoute) {
+      targetId = "video-intro";
     } else if (location.hash) {
       targetId = location.hash.slice(1);
     }
@@ -228,23 +222,15 @@ export default function PortfolioPage() {
     if (!targetId) return;
 
     requestAnimationFrame(() => {
-      const resolvedTarget = document.getElementById(targetId)
-        ? targetId
-        : isOnCameraRoute
-        ? "on-camera"
-        : null;
-      if (!resolvedTarget) return;
+      if (!document.getElementById(targetId)) return;
 
       lockScrollSpy(600);
       setActivePrimaryId(
-        isBlogsRoute ? "blogs" : isOnCameraRoute ? "on-camera" : resolvedTarget
+        isBlogsRoute ? "blogs" : isVideoIntroRoute ? "video-intro" : targetId
       );
-      if (isOnCameraRoute && resolvedTarget.startsWith("video-")) {
-        setActiveSubId(resolvedTarget);
-      }
       requestAnimationFrame(() => {
         scrollElementBelowStickyHeader(
-          resolvedTarget,
+          targetId,
           measureStickyBottom(),
           12,
           "auto"
@@ -253,12 +239,10 @@ export default function PortfolioPage() {
     });
   }, [
     isBlogsRoute,
-    isOnCameraRoute,
-    videoSlug,
+    isVideoIntroRoute,
     location.hash,
     lockScrollSpy,
     setActivePrimaryId,
-    setActiveSubId,
     measureStickyBottom,
   ]);
 
@@ -274,13 +258,13 @@ export default function PortfolioPage() {
       // Update route cleanly only on explicit clicks
       if (section.id === "blogs") {
         if (!isBlogsRoute) navigate("/blogs", { replace: true });
-      } else if (section.id === "on-camera") {
-        if (!isOnCameraRoute) navigate("/on-camera", { replace: true });
-      } else if (isBlogsRoute || isOnCameraRoute) {
+      } else if (section.id === "video-intro") {
+        if (!isVideoIntroRoute) navigate("/video_intro", { replace: true });
+      } else if (isBlogsRoute || isVideoIntroRoute) {
         navigate("/", { replace: true });
       }
 
-      // Wait one frame so sticky header reflects destination row count (1 row for Blogs vs 2 rows otherwise)
+      // Wait one frame so sticky header reflects destination row count (1 row for Blogs / Video Intro vs 2 rows otherwise)
       requestAnimationFrame(() => {
         scrollElementBelowStickyHeader(
           section.id,
@@ -292,7 +276,7 @@ export default function PortfolioPage() {
     },
     [
       isBlogsRoute,
-      isOnCameraRoute,
+      isVideoIntroRoute,
       navigate,
       setActivePrimaryId,
       setActiveSubId,
@@ -308,13 +292,6 @@ export default function PortfolioPage() {
       setActiveSubId(subItem.targetId);
       lockScrollSpy(900);
 
-      if (subItem.isVideo) {
-        const targetPath = `/on-camera/${subItem.id}`;
-        if (location.pathname !== targetPath) {
-          navigate(targetPath, { replace: true });
-        }
-      }
-
       requestAnimationFrame(() => {
         scrollElementBelowStickyHeader(
           subItem.targetId,
@@ -324,14 +301,7 @@ export default function PortfolioPage() {
         );
       });
     },
-    [
-      location.pathname,
-      navigate,
-      setActivePrimaryId,
-      setActiveSubId,
-      lockScrollSpy,
-      measureStickyBottom,
-    ]
+    [setActivePrimaryId, setActiveSubId, lockScrollSpy, measureStickyBottom]
   );
 
   const fetchBlogs = useCallback(async () => {
@@ -414,19 +384,19 @@ export default function PortfolioPage() {
 
         <main
           ref={mainRef}
-          className="rounded-2xl bg-white border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] px-3 pb-4 pt-0 sm:px-6 sm:pb-6"
+          className="overflow-anchor-none rounded-2xl bg-white border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] px-3 pb-4 pt-0 sm:px-6 sm:pb-6"
         >
-          {/* Unified Sticky Primary + Active Section Sub-Tab Navigation */}
+          {/* Unified Sticky Primary + Out-of-Flow Sub-Tab Shelf (constant flow height prevents flicker) */}
           <div
             ref={stickyHeaderRef}
             style={{ top: "var(--topbar-offset, 0px)" }}
             className={`portfolio-sticky-bar sticky z-30 -mx-3 px-3 sm:-mx-6 sm:px-6 border-b border-[#1b3a4b]/15 ${
               isStuck
-                ? "is-stuck rounded-t-none border-t-[1.5px] border-t-[#1b3a4b]"
+                ? `${activeSubItems.length === 0 ? "is-stuck " : ""}rounded-t-none border-t-[1.5px] border-t-[#1b3a4b]`
                 : "rounded-t-[14px]"
             }`}
           >
-            {/* Row 1: Primary Tabs */}
+            {/* Row 1: Primary Tabs (always in flow — constant height) */}
             <nav aria-label="Portfolio sections" className="py-1.5 sm:py-2">
               <div
                 ref={primaryScrollerRef}
@@ -441,7 +411,7 @@ export default function PortfolioPage() {
                       data-nav-id={section.id}
                       aria-current={selected ? "location" : undefined}
                       onClick={(e) => handleSelectPrimary(e, section)}
-                      className={`portfolio-tab relative flex-none rounded-xl border-[1.5px] px-2.5 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-sm font-semibold transition-colors no-underline cursor-pointer ${
+                      className={`portfolio-tab relative flex-none rounded-xl border-[1.5px] px-2.5 py-1 text-[11px] sm:px-4 sm:py-1.5 sm:text-sm font-semibold no-underline cursor-pointer ${
                         selected
                           ? "bg-[#1b3a4b] text-white border-[#1b3a4b] after:border-white"
                           : "bg-white text-[#1b3a4b] border-[#1b3a4b]/50 hover:bg-[#1b3a4b]/10 hover:border-[#1b3a4b]"
@@ -454,11 +424,14 @@ export default function PortfolioPage() {
               </div>
             </nav>
 
-            {/* Row 2: Only the Active Primary Section's Sub-Tabs */}
+            {/* Row 2: Active Section's Sub-Tabs positioned out-of-flow so toggling never shifts content */}
             {activeSubItems.length > 0 && (
               <nav
+                ref={subNavRef}
                 aria-label={`${activeSection.label} items`}
-                className="border-t border-[#1b3a4b]/10 py-1 sm:py-1.5"
+                className={`portfolio-sticky-bar absolute left-0 right-0 top-full border-b border-[#1b3a4b]/15 px-3 py-1 sm:px-6 sm:py-1.5 ${
+                  isStuck ? "is-stuck" : ""
+                }`}
               >
                 <div
                   ref={subScrollerRef}
@@ -485,7 +458,7 @@ export default function PortfolioPage() {
                           data-nav-id={sub.targetId}
                           aria-current={selected ? "location" : undefined}
                           onClick={(e) => handleSelectSub(e, activeSection, sub)}
-                          className={`portfolio-tab relative flex-none rounded-lg border-[1.5px] ${btnSizeClass} font-semibold transition-colors no-underline cursor-pointer ${
+                          className={`portfolio-tab relative flex-none rounded-lg border-[1.5px] ${btnSizeClass} font-semibold no-underline cursor-pointer ${
                             selected
                               ? "bg-[#1b3a4b] text-white border-[#1b3a4b] after:border-white"
                               : "bg-white text-[#1b3a4b] border-[#1b3a4b]/50 hover:bg-[#1b3a4b]/10 hover:border-[#1b3a4b]"
@@ -509,8 +482,8 @@ export default function PortfolioPage() {
             )}
           </div>
 
-          {/* Stacked Scrollable Sections (dividers live OUTSIDE targets so click-scroll lands cleanly on headings) */}
-          <div className="pt-3 sm:pt-4 space-y-5 sm:space-y-7">
+          {/* Stacked Scrollable Sections (top padding reserves space for Row 2 shelf at scrollY = 0) */}
+          <div className="pt-11 sm:pt-12 space-y-5 sm:space-y-7">
             <section
               id="live-work"
               tabIndex={-1}
@@ -546,16 +519,16 @@ export default function PortfolioPage() {
 
             <div className="border-t border-[#1b3a4b]/20 pt-4 sm:pt-6">
               <section
-                id="on-camera"
+                id="video-intro"
                 tabIndex={-1}
-                aria-labelledby="heading-on-camera"
+                aria-labelledby="heading-video-intro"
                 className="focus:outline-none"
               >
                 <h2
-                  id="heading-on-camera"
+                  id="heading-video-intro"
                   className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#1b3a4b]/75 mb-2"
                 >
-                  On camera
+                  Video Intro
                 </h2>
                 <OnCameraTab
                   videosState={videosState}

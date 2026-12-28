@@ -48,18 +48,18 @@ export default function ProjectMediaPreview({
               onRetry={onRetryVideos}
             />
           ) : (
-            <iframe
-              src={activeMedia.src}
-              title={activeMedia.alt || projectName}
-              style={{
-                width: "100%",
-                border: "none",
-                aspectRatio: activeMedia.aspectRatio || "937/652",
-                display: "block",
-              }}
-              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-              allowFullScreen
-            />
+            <div
+              style={{ aspectRatio: activeMedia.aspectRatio || "937/652" }}
+              className="relative w-full bg-black"
+            >
+              <iframe
+                src={activeMedia.src}
+                title={activeMedia.alt || projectName}
+                className="absolute inset-0 h-full w-full border-0 block"
+                allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                allowFullScreen
+              />
+            </div>
           )
         ) : activeMedia.type === "video" ? (
           <video

@@ -124,19 +124,19 @@ export default function MuxVideoPlayer({
   }
 
   return (
-    <iframe
-      key={muxUrl}
-      src={muxUrl}
-      title={title}
-      loading={loadingAttr}
-      style={{
-        width: "100%",
-        border: "none",
-        aspectRatio,
-        display: "block",
-      }}
-      allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-      allowFullScreen
-    />
+    <div
+      style={{ aspectRatio }}
+      className="relative w-full bg-black"
+    >
+      <iframe
+        key={muxUrl}
+        src={muxUrl}
+        title={title}
+        loading={lazyMount ? undefined : loadingAttr}
+        className="absolute inset-0 h-full w-full border-0 block"
+        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+        allowFullScreen
+      />
+    </div>
   );
 }
