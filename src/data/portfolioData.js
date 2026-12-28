@@ -28,7 +28,7 @@ export const PROFILE = {
   linkedinUrl: "https://www.linkedin.com/in/divyanshusoni/",
   githubUrl: "https://github.com/divyanshusoni21",
   twitterUrl: "https://x.com/Divyanshus061",
-  inlineSkills: ["Python", "Django", "PostgreSQL", "Celery", "Docker"],
+  inlineSkills: ["Python", "Django", "PostgreSQL", "Celery", "Redis" , "Docker", "CI/CD"],
 };
 
 export const SKILL_GROUPS = [
@@ -319,7 +319,7 @@ export const JOURNEY_ITEMS = [
     tabLabel: "Contract (DailyStockHunt)",
     role: "Backend Engineer (Contract)",
     company: "DailyStockHunt",
-    period: "Sep 2026 – Present",
+    period: "Sep 2026 – Dec 2026",
     locationMeta: "Remote · Part-time contract (retained post-Relish)",
     availabilityBadge: "Available Immediately for Full-Time",
     companyUrl: "https://dailystockhunt.com/",

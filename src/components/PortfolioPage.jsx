@@ -13,8 +13,8 @@ import MediaLightboxDialog from "./MediaLightboxDialog";
 const PRIMARY_TABS = [
   { id: "live-work", label: "Live Work", disabled: false },
   { id: "journey", label: "Journey Till Now", disabled: false },
-  { id: "blogs", label: "Blogs", disabled: false },
   { id: "on-camera", label: "On camera", disabled: false },
+  { id: "blogs", label: "Blogs", disabled: false },
 ];
 
 /**
