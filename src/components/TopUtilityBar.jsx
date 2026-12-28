@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, forwardRef } from "react";
 import { HiExternalLink, HiOutlineClipboardCopy, HiCheck } from "react-icons/hi";
 import { FaGithub, FaLinkedinIn, FaTwitter } from "react-icons/fa";
 import { PROFILE } from "../data/portfolioData";
@@ -10,9 +10,9 @@ const SOCIAL_LINKS = [
 ];
 
 /**
- * Sticky top utility bar with responsive 3-row mobile layout and 3-column desktop layout.
+ * Sticky top utility bar with responsive 3-row mobile layout and single-row desktop layout.
  */
-export default function TopUtilityBar() {
+const TopUtilityBar = forwardRef(function TopUtilityBar(_props, ref) {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const copyTimerRef = useRef(null);
 
@@ -36,9 +36,13 @@ export default function TopUtilityBar() {
   };
 
   return (
-    <div className="sticky top-2 z-30 rounded-xl bg-white/95 backdrop-blur-sm border-[1.5px] border-[#1b3a4b] text-stone-800 shadow-sm px-3 py-2 lg:px-4 lg:py-2.5">
-      {/* Mobile Compact 3-Row Wireframe Layout */}
-      <div className="space-y-1.5 lg:hidden">
+    <div
+      ref={ref}
+      className="sticky top-0 z-40 bg-[#FAF8F5] pt-1.5 pb-1 -mt-1.5"
+    >
+      <div className="rounded-xl bg-white border-[1.5px] border-[#1b3a4b] text-stone-800 shadow-sm px-3 py-1.5 lg:px-4 lg:py-1.5">
+        {/* Mobile Compact 3-Row Wireframe Layout */}
+      <div className="space-y-1 lg:hidden">
         <div className="flex items-center justify-center gap-1.5 text-[11px] font-bold tracking-tight text-center">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" />
           <span>{PROFILE.headline}</span>
@@ -98,9 +102,9 @@ export default function TopUtilityBar() {
         </div>
       </div>
 
-      {/* Desktop Single-Row 3-Column Utility Bar */}
-      <div className="hidden lg:grid lg:grid-cols-3 lg:items-center text-sm">
-        <div className="font-mono flex flex-wrap items-center gap-2 text-sm lg:justify-self-start">
+      {/* Desktop Single-Row Utility Bar (truly centered headline at xl+ without overlapping contact info at lg) */}
+      <div className="hidden lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-4 xl:relative xl:flex xl:justify-between text-sm">
+        <div className="font-mono flex items-center gap-2 text-sm whitespace-nowrap">
           <a
             href={PROFILE.phoneHref}
             className="text-[#1b3a4b] hover:text-[#122835] font-medium"
@@ -123,12 +127,12 @@ export default function TopUtilityBar() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 font-bold text-sm tracking-tight lg:justify-self-center">
+        <div className="flex items-center gap-2 font-bold text-sm tracking-tight whitespace-nowrap lg:justify-self-center xl:absolute xl:left-1/2 xl:-translate-x-1/2">
           <span className="h-2 w-2 rounded-full bg-emerald-600" />
           <span>{PROFILE.headline}</span>
         </div>
 
-        <div className="flex items-center gap-3.5 text-sm font-semibold lg:justify-self-end">
+        <div className="flex items-center gap-3.5 text-sm font-semibold whitespace-nowrap">
           {SOCIAL_LINKS.map(({ label, href, Icon }) => (
             <a
               key={label}
@@ -153,6 +157,9 @@ export default function TopUtilityBar() {
           </a>
         </div>
       </div>
+      </div>
     </div>
   );
-}
+});
+
+export default TopUtilityBar;

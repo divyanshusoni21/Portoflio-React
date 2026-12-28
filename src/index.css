@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: var(--scroll-offset, 7rem);
   }
 
   body {
@@ -27,7 +28,7 @@
   }
 }
 
-/* Single-row horizontal tablist + WCAG 1.4.1 underline shape + native <dialog> */
+/* Single-row horizontal tab/nav scroller + WCAG 1.4.1 underline shape + native <dialog> */
 .portfolio-tab-scroller {
   scrollbar-width: none;
   scroll-snap-type: inline proximity;
@@ -41,11 +42,21 @@
   scroll-snap-align: start;
 }
 
-.portfolio-tab[aria-selected="true"]::after {
+.portfolio-tab:is([aria-selected="true"], [aria-current="location"], [aria-current="true"])::after {
   content: "";
   position: absolute;
   inset: auto 0.5rem -1px;
   border-block-end: 2.5px solid currentColor;
+}
+
+.portfolio-sticky-bar {
+  background-color: #ffffff;
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.portfolio-sticky-bar.is-stuck {
+  box-shadow: 0 4px 12px rgba(27, 58, 75, 0.08);
+  border-bottom-color: rgba(27, 58, 75, 0.25);
 }
 
 .portfolio-lightbox-dialog:modal {

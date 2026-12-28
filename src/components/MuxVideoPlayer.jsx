@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   HiOutlineExclamationCircle,
   HiOutlineRefresh,
@@ -16,7 +16,7 @@ export function buildMuxPlayerUrl(playbackId) {
 
 /**
  * Renders a Mux iframe player using a playback ID fetched from the backend by slug,
- * with loading, error (+ retry), and unavailable states.
+ * with lazy IntersectionObserver mounting plus loading, error (+ retry), and unavailable states.
  */
 export default function MuxVideoPlayer({
   videoSlug,
@@ -24,10 +24,50 @@ export default function MuxVideoPlayer({
   aspectRatio = "16/9",
   videosState,
   onRetry,
-  loadingAttr,
+  loadingAttr = "lazy",
+  lazyMount = true,
 }) {
+  const containerRef = useRef(null);
+  const [shouldMount, setShouldMount] = useState(
+    () => !lazyMount || typeof IntersectionObserver === "undefined"
+  );
+
+  useEffect(() => {
+    if (shouldMount || !lazyMount) return;
+    const node = containerRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldMount(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldMount, lazyMount]);
+
   const playbackId = videoSlug ? videosState?.bySlug?.[videoSlug] : null;
   const muxUrl = buildMuxPlayerUrl(playbackId);
+
+  if (!shouldMount) {
+    return (
+      <div
+        ref={containerRef}
+        style={{ aspectRatio }}
+        className="w-full bg-stone-950 flex items-center justify-center text-xs font-mono text-stone-400"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <HiOutlineVideoCamera size={16} />
+          <span>Video preview</span>
+        </span>
+      </div>
+    );
+  }
 
   if (videosState?.loading) {
     return (
