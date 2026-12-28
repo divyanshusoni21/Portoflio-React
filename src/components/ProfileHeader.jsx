@@ -37,7 +37,9 @@ export default function ProfileHeader({ titleAs: TitleTag = "h1" }) {
   return (
     <header
       ref={headerRef}
-      className="relative rounded-2xl bg-white border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] px-3 py-2.5 sm:px-5 sm:py-3.5"
+      className={`relative rounded-2xl bg-white border-[1.5px] border-[#1b3a4b] shadow-[3px_3px_0px_#1b3a4b] px-3 py-2 sm:px-5 sm:py-2.5 ${
+        skillsOpen ? "z-50" : "z-10"
+      }`}
     >
       <div className="flex flex-col items-stretch sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-2.5">
         {/* Left: Circular Photo + Name + Location */}
